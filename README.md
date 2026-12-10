@@ -12,7 +12,10 @@ For the internal design (data model, module map, known gaps), see [`docs/ARCHITE
 - **Interactive 3D cube** — drag (or arrow keys) to rotate; gently auto-spins at idle and pauses while solving, painting, or dragging.
 - **Paint Colors (manual scramble builder)** — click "🎨 Paint Colors" swatches (W/Y/G/B/R/O) plus an eraser, then click stickers on the cube or face-net to hand-build any scrambled state. `Escape` exits input mode.
 - **Face-turn buttons** — U R F D L B plus their inverses (`'`), each with the face's home colour bar. Pressing the exact next solution move auto-advances the stepper.
-- **Solve ✨** — validates input (54 chars, exactly 9 of each colour), then runs Kociemba and shows the shortest move sequence. Friendly errors for invalid stickers, unsolvable states, or already-solved cubes.
+- **Solve ✨** — validates input (54 chars, exactly 9 of each colour, six distinct
+  centers), then runs Kociemba and shows the shortest move sequence. Impossible
+  states are diagnosed by their exact defect (flipped edge, twisted corner, or
+  swapped pair); friendly errors for invalid stickers or already-solved cubes.
 - **Scramble** — generates a random 22-move scramble, or type your own sequence in the scramble field and apply it at once (✓ button).
 - **Replay stepper** — ▶ plays the loaded solution move-by-move (~320 ms/step); "Next Move →" applies one move manually.
 - **Apply Move row** — type moves like `R U'` and apply them directly to the cube.
@@ -81,7 +84,9 @@ specs/                   ThinkRail spec-graph sources (git-ignored, local only)
 
 - `rubik-solver` is a pure-TS Kociemba two-phase implementation; the original native `kociemba` package was dropped because it ships no Windows prebuild.
 - `initSolver()` must run once before `solve()`, `scramble()`, and `move()` (~1.3 s table precomputation). The library docs omit this requirement for `move()`.
-- A solved cube short-circuits to an empty solution list; states with no solution within 22 moves throw.
+- A solved cube short-circuits to an empty solution list. Solve targets 20 moves
+  (God's Number) with a 24-move fallback; mathematically invalid states are
+  rejected by `Cube.verify()` with the specific defect named.
 
 ## Contributing
 

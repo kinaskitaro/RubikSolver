@@ -39,7 +39,9 @@ resolution, `verbatimModuleSyntax`, `noUnusedLocals/Parameters`,
 - **`cubeState.ts`** — the single source of truth for the state model:
   `createSolvedCube`, `cloneCube` (identity — strings are immutable),
   `applyMove` / `applyMoves` (delegate to `rubik-solver`'s `Cube`),
-  `isSolved`, `validateCube`, `serializeCube` / `deserializeCube`.
+  `isSolved`, `validateCube`, `validateCenters` (the six center facelets —
+  indices 4, 13, 22, 31, 40, 49 — must be six distinct colors),
+  `serializeCube` / `deserializeCube`.
   Colour↔face conversion happens at the solver boundary.
 - **`faceGrid.ts`** — deterministic mapping between the state string and the
   visual 3×3 grids. `slotFor(faceIndex, flatIndex)` returns `[row, col]`;
@@ -47,9 +49,11 @@ resolution, `verbatimModuleSyntax`, `noUnusedLocals/Parameters`,
   `getFaceGrid` renders; `buildPaintMap` is the inverse used by paint
   interactions. Both views consume this so rendering stays coherent.
 - **`solverAdapter.ts`** — async `solveCube(state)`: validates length and
-  stickers, maps colours→face letters, builds `Cube.fromString`, calls
-  `initSolver()` once, returns `[]` for solved cubes, splits the space-separated
-  solution into `string[]`, and throws on invalid input or "no solution ≤ 22 moves".
+  stickers, checks centers via `validateCenters`, maps colours→face letters,
+  builds `Cube.fromString`, runs `Cube.verify()` (throws the named defect for
+  edge flips, corner twists, and parity swaps), calls `initSolver()` once,
+  returns `[]` for solved cubes, solves at depth 20 with a 24-move fallback,
+  and splits the solution into `string[]`.
 
 ### `src/components/`
 
