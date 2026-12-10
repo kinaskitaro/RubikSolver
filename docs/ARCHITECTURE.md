@@ -61,7 +61,8 @@ resolution, `verbatimModuleSyntax`, `noUnusedLocals/Parameters`,
   transforms; stickers placed through `faceGrid.slotFor`. Drag-to-rotate via
   pointer events (disabled while painting, for click precision), arrow-key
   nudges for accessibility, idle spin composed inside the user rotation and
-  paused via the `paused` prop.
+  paused via the `paused` prop. `transparent` (eye mode) and `exploded`
+  (layers mode) props add stage classes and push faces outward.
 - **`FaceNet.tsx`** — the cross-shaped flat net (U above F; L/F/R/B band; D
   below). Fixed pixel positions; stickers are buttons wired to `onStickerClick`
   with the flat index `faceIndex*9 + row*3 + col`.

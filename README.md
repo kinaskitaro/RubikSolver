@@ -9,14 +9,14 @@ For the internal design (data model, module map, known gaps), see [`docs/ARCHITE
 ## Features
 
 - **Three view tabs** — `3D` (interactive CSS-3D cube), `Flat` (clickable face-net), `Kociemba` (read-only flat net).
-- **Interactive 3D cube** — drag (or arrow keys) to rotate; gently auto-spins at idle and pauses while solving, painting, or dragging.
-- **Paint Colors (manual scramble builder)** — click "🎨 Paint Colors" swatches (W/Y/G/B/R/O) plus an eraser, then click stickers on the cube or face-net to hand-build any scrambled state. `Escape` exits input mode.
-- **Face-turn buttons** — U R F D L B plus their inverses (`'`), each with the face's home colour bar. Pressing the exact next solution move auto-advances the stepper.
+- **Interactive 3D cube** — drag (or arrow keys) to rotate; gently auto-spins at idle and pauses while solving, painting, or dragging. **Eye** toggle makes faces see-through; **Layers** toggle lifts the faces apart so all six can be checked at once.
+- **Paint Colors (manual scramble builder)** — click "🎨 Paint Colors" swatches (W/Y/G/B/R/O) plus an eraser, then click stickers on the cube or face-net to hand-build any scrambled state. Clicking a sticker that already has the selected colour cycles it to the next palette colour. `Escape` exits input mode.
+- **Face-turn buttons and keyboard** — U R F D L B plus their inverses (`'`), each with the face's home colour bar. Keyboard: `F R U B L D` turn faces clockwise, lowercase turns counterclockwise (ignored while typing in inputs). Pressing the exact next solution move auto-advances the stepper.
 - **Solve ✨** — validates input (54 chars, exactly 9 of each colour, six distinct
   centers), then runs Kociemba and shows the shortest move sequence. Impossible
   states are diagnosed by their exact defect (flipped edge, twisted corner, or
   swapped pair); friendly errors for invalid stickers or already-solved cubes.
-- **Scramble** — generates a random 22-move scramble, or type your own sequence in the scramble field and apply it at once (✓ button).
+- **Scramble** — generates a random 22-move scramble, or type your own sequence in the scramble field and apply it at once (✓ button). Face turns, slice moves (`M E S`) and whole-cube rotations (`X Y Z`) are all accepted.
 - **Replay stepper** — ▶ plays the loaded solution move-by-move (~320 ms/step); "Next Move →" applies one move manually.
 - **Apply Move row** — type moves like `R U'` and apply them directly to the cube.
 - **Raw state textarea** — the 54-char state is always visible and editable.
