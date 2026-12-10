@@ -69,6 +69,22 @@ function App() {
   useEffect(() => { localStorage.setItem('solutionMoves', JSON.stringify(moves)); }, [moves]);
   useEffect(() => { if (inputMode) window.addEventListener('keydown', onEsc); return () => window.removeEventListener('keydown', onEsc); }, [inputMode]);
 
+  // Keyboard face turns: uppercase F/R/U/B/L/D = clockwise, lowercase =
+  // counterclockwise. Skipped while typing in inputs; arrows stay view rotation.
+  useEffect(() => {
+    function onFaceKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const upper = e.key.toUpperCase();
+      if (!['U', 'R', 'F', 'D', 'L', 'B'].includes(upper)) return;
+      handleFaceTurn(upper, e.key !== upper);
+    }
+    window.addEventListener('keydown', onFaceKey);
+    return () => window.removeEventListener('keydown', onFaceKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moves, stepIndex]);
+
   // --- Solve ---------------------------------------------------------------
   async function handleSolve() {
     setScanning('Calculating the solution. Please wait patiently!');
