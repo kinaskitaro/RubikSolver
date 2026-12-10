@@ -99,6 +99,16 @@ export function validateCube(state: CubeState): boolean {
   return Object.values(counts).every(n => n === 9);
 }
 
+/** Center facelet indices (middle sticker of each face, row-major URFDLB). */
+const CENTER_INDICES = [4, 13, 22, 31, 40, 49] as const;
+
+/** True when the six center stickers are six distinct colors. */
+export function validateCenters(state: CubeState): boolean {
+  if (state.length !== 54) return false;
+  const centers = CENTER_INDICES.map((i) => state[i]);
+  return new Set(centers).size === 6;
+}
+
 /** Serialize – identity */
 export function serializeCube(state: CubeState): string { return state; }
 

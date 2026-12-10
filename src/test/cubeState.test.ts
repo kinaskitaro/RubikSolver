@@ -3,6 +3,7 @@ import {
   createSolvedCube,
   isSolved,
   validateCube,
+  validateCenters,
   applyMove,
   applyMoves,
   deserializeCube,
@@ -202,5 +203,17 @@ describe('serialize / deserialize', () => {
   it('serialize is identity', () => {
     const s = createSolvedCube();
     expect(cloneCube(s)).toBe(s);
+  });
+});
+
+describe('validateCenters', () => {
+  it('accepts six distinct center colors', () => {
+    expect(validateCenters(createSolvedCube())).toBe(true);
+  });
+
+  it('rejects duplicate center colors', () => {
+    const bad = createSolvedCube().split('');
+    bad[13] = 'W'; // R center replaced by the U center color
+    expect(validateCenters(bad.join(''))).toBe(false);
   });
 });
