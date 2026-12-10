@@ -1,54 +1,58 @@
-# EGM_PLAN — Fix review findings in cube-solver
+# EGM_PLAN — Correctness & diagnostics enhancement (design)
 
-## Phase 1 — The Elephant (spec, no feature code)
+## Intent and why
 
-**Goal:** resolve the four review findings recorded in `docs/ARCHITECTURE.md` §5
-without changing any other behaviour. Gates (`npm run lint`, `npm test`,
-`npm run build`) must stay green.
+Bring the solver's input handling up to the reference site's (rubiks-cube-solver.com)
+correctness level: reject bad centers, name the exact defect for impossible states,
+and target shorter solutions. Chosen track: **Correctness & diagnostics** only.
 
-### Fix 1 — 3D paint callback arity (behaviour bug)
-`Cube3D` declares `onStickerClick?: (faceIndex: number, cellIndex: number) => void`
-and calls it with two args; `App.handlePaintSticker(index)` expects the flat
-54-char index, and `FaceNet` already passes `faceIndex*9 + row*3 + col`.
-**Decision:** change `Cube3D`'s prop to `(flatIndex: number) => void` and call
-`onStickerClick(faceIndex * 9 + cellIndex)`. This matches the existing contract
-used by FaceNet and App; no App change needed.
-**Rejected alternative:** computing the index inside App — duplicates layout
-knowledge in the UI layer and diverges from FaceNet's contract.
+## Goals
+1. **Center validation** — the six center stickers must be six different colors.
+2. **Impossible-state diagnostics** — report the exact defect (edge flip, corner
+   twist, parity swap) instead of a generic "no solution" error.
+3. **Solver depth tuning** — target 20 moves (God's Number), fall back to 24.
 
-### Fix 2 — dead placeholder
-Delete `src/components/cube/Cube3D.tsx` and `src/test/Cube3D.test.tsx`.
-Verified: nothing in `src/` imports `components/cube/Cube3D` except that test.
+## Non-goals
+- Interaction upgrades (keyboard turns, click cycling, slice moves, eye/layers).
+- Camera scanner, learning content, sharing, sibling puzzles.
 
-### Fix 3 — duplicate colour↔face mapping
-`cubeState.ts` has `colorToFace`/`faceToColor`; `solverAdapter.ts` re-declares
-`COLOR_TO_FACE`. **Decision:** export `colorToFace` and `faceToColor` from
-`cubeState.ts` and import them in `solverAdapter.ts`, deleting its private copy.
-`VALID_COLORS` stays derived from the imported map's keys. Behaviour identical.
+## Evidence gathered (2026-12-10)
+- `rubik-solver` `Cube.verify()` returns `true` for valid states and a message for
+  invalid ones, measured directly:
+  - edge flip → `"Invalid cube: Edge flip error (1 edge needs flipping)."`
+  - corner twist → `"Invalid cube: Corner twist error (1 corner needs twisting)."`
+  - parity → `"Invalid cube: Parity error (2 edges or 2 corners need swapping)."`
+- `verify()` does **not** check duplicate centers (returns true) — we must add that check.
+- `solve(cube, maxDepth = 22)`; `solve(hardScramble, 20)` succeeds — depth 20 is
+  achievable for valid cubes (God's Number, half-turn metric).
 
-### Fix 4 — redundant INVERSE_FACES
-`INVERSE_FACES` pairs every face with `true`. **Decision:** derive it from
-`FACES`: `const INVERSE_FACES = FACES.map(f => [f, true] as const)`.
+## Approach (one sensible way; alternatives rejected)
+Use the library's own primitives rather than hand-rolling invariants:
+- **Rejected:** computing edge/corner orientation and parity ourselves — the
+  library already exposes `verify()` with exact messages; duplicating the math
+  risks divergence.
+- **Rejected:** inferring defects from `solve()` failure — generic and slow.
 
-## Phase 2 — The Goldfish (hidden flaws / edge cases, found before coding)
+### Design
+1. `src/engine/cubeState.ts` — add `validateCenters(state)`: the six center
+   facelets (indices 4, 13, 22, 31, 40, 49) must be six distinct colors; returns
+   boolean or throws a friendly message.
+2. `src/engine/solverAdapter.ts` — in `solveCube`:
+   - after color validation, run `validateCenters`;
+   - build the `Cube`, call `verify()`; if it returns a message, throw a friendly
+     version (strip the `Invalid cube: ` prefix, keep the specific defect text);
+   - solve with `maxDepth = 20`; if null, retry `maxDepth = 24`; if still null,
+     throw "No solution found".
+3. `src/App.tsx` — no logic change needed: `handleSolve` already surfaces thrown
+   messages in the error box; the new messages arrive through the same path.
+4. Tests (`src/test/`): duplicate centers, edge flip, corner twist, parity swap →
+   each produces its specific message; valid scrambled cube still solves.
+5. Docs/specs: update `docs/ARCHITECTURE.md`, `specs/engine/SPEC.md`,
+   `specs/goal-and-requirements/SPEC.md`, README feature list.
 
-1. **Eraser + flat-index fix interaction:** erasing writes `''`, which
-   `validateCube` rejects (9-per-colour invariant), so erasing the last sticker
-   of a colour is a no-op. Must remain a no-op after the arity fix — the fix
-   changes *which* index is written, not validation.
-2. **Back-face double flip:** `slotFor` flips the back face for *display*, but
-   the click handler passes the flat in-face `idx`, so `faceIndex*9 + idx` is
-   correct with no extra flip. A naive "fix" that also flips row/col would
-   corrupt back-face painting.
-3. **Test-count shift:** deleting the placeholder test removes one suite; the
-   remaining suites must still pass unmodified (no App imports of the placeholder).
-4. **`verbatimModuleSyntax`:** the new imports in `solverAdapter.ts` are value
-   imports (maps), not types — no `import type` needed; keep existing import
-   style valid.
+## What's left to the builder
+- Exact friendly wording of the center message.
+- Whether to keep the 24-move fallback (kept: mirrors the reference, harmless).
 
-**Isolation:** this chat is already a ThinkRail workspace on its own branch
-(`project-review-docs`), satisfying the worktree requirement natively.
-
-## Execution order
-Fix 1 → Fix 2 → Fix 3 → Fix 4, then run lint + test + build once, review the
-diff, and commit each fix separately (repo style: prose subjects).
+## Verification
+- `npm run lint`, `npm test`, `npm run build` all green after the change.
