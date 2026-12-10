@@ -27,5 +27,8 @@ coverage
 # ThinkRail workspace artifacts
 .thinkrail/context/todos/
 
+# Stray file from `2>nul` redirects in git-bash
+nul
+
 # Spec-graph files
 specs/
