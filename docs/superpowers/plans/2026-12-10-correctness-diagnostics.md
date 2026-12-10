@@ -12,7 +12,7 @@ friendly `Error`s; the existing App error path surfaces them unchanged.
 
 **Tech Stack:** React 19 + TypeScript, Vite, Vitest, `rubik-solver` 0.1.2.
 
-**Spec:** `EGM_PLAN.md` (section "Correctness & diagnostics enhancement (design)").
+**Spec:** `docs/EGM_PLAN.md` (section "Correctness & diagnostics enhancement (design)").
 
 ## Global Constraints
 
