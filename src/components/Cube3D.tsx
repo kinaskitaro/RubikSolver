@@ -6,21 +6,25 @@ interface Props {
   inputMode?: boolean;      // when true, each sticker is clickable to paint it
   onStickerClick?: (flatIndex: number) => void; // flat 54-char index, matching FaceNet's contract
   paused?: boolean;         // when true, the idle spin animation stops
+  transparent?: boolean;    // eye mode: faces become see-through
+  exploded?: boolean;       // layers mode: faces push outward along their normals
 }
 
 const STICKER = 28; // px visible size of one sticker
 const FACE_SIZE = 3 * (STICKER + 4); // 90px net per face
 const HALF = FACE_SIZE / 2 - 1; // translate distance to push each face onto the cube surface
+const EXPLODE_PX = 46; // extra distance when the layers mode lifts faces apart
 
 // Face transforms: rotate about the cube center, then translate along the outward normal.
-function faceTransform(faceIndex: number): string {
+function faceTransform(faceIndex: number, exploded: boolean): string {
+  const z = HALF + (exploded ? EXPLODE_PX : 0);
   switch (faceIndex) {
-    case 0: return `translateZ(${HALF}px)`;                   // Front (+z)
-    case 1: return `rotateY(180deg) translateZ(${HALF}px)`;   // Back (-z)
-    case 2: return `rotateY(-90deg) translateZ(${HALF}px)`;   // Right (+x)
-    case 3: return `rotateX(90deg) translateZ(${HALF}px)`;    // Down (-y)
-    case 4: return `rotateY(90deg) translateZ(${HALF}px)`;    // Left (-x)
-    case 5: return `rotateX(-90deg) translateZ(${HALF}px)`;   // Up (+y)
+    case 0: return `translateZ(${z}px)`;                   // Front (+z)
+    case 1: return `rotateY(180deg) translateZ(${z}px)`;   // Back (-z)
+    case 2: return `rotateY(-90deg) translateZ(${z}px)`;   // Right (+x)
+    case 3: return `rotateX(90deg) translateZ(${z}px)`;    // Down (-y)
+    case 4: return `rotateY(90deg) translateZ(${z}px)`;    // Left (-x)
+    case 5: return `rotateX(-90deg) translateZ(${z}px)`;   // Up (+y)
     default: return 'translateZ(0px)';
   }
 }
@@ -39,7 +43,7 @@ interface Rotation {
   y: number; // yaw (deg)
 }
 
-export const Cube3D: React.FC<Props> = ({ state, inputMode, onStickerClick, paused }) => {
+export const Cube3D: React.FC<Props> = ({ state, inputMode, onStickerClick, paused, transparent, exploded }) => {
   const [rotation, setRotation] = useState<Rotation>({ x: -18, y: -32 });
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ startX: number; startY: number; lastX: number; lastY: number } | null>(null);
@@ -85,7 +89,7 @@ export const Cube3D: React.FC<Props> = ({ state, inputMode, onStickerClick, paus
 
   return (
     <div
-      className={`cube-stage${paused ? ' paused' : ''}${dragging ? ' dragging' : ''}`}
+      className={`cube-stage${paused ? ' paused' : ''}${dragging ? ' dragging' : ''}${transparent ? ' transparent' : ''}${exploded ? ' exploded' : ''}`}
       style={{ '--cube-size': '104px' } as React.CSSProperties}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -98,7 +102,7 @@ export const Cube3D: React.FC<Props> = ({ state, inputMode, onStickerClick, paus
             while solving, painting, or dragging so drags feel precise. */}
         <div className="cube-idle">
           {Array.from({ length: 6 }, (_, faceIndex) => (
-            <div key={faceIndex} className="face" style={{ transform: faceTransform(faceIndex) }}>
+            <div key={faceIndex} className="face" style={{ transform: faceTransform(faceIndex, !!exploded) }}>
               <div className="stickers">
               {slice(faceIndex).map((color, idx) => {
                 const [row, col] = slotFor(faceIndex, idx);

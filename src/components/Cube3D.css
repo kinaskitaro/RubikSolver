@@ -19,6 +19,15 @@
   cursor: default;
 }
 
+/* Eye mode: faces become see-through so hidden faces stay visible. */
+.cube-stage.transparent .face {
+  opacity: 0.35;
+}
+
+.cube-stage.transparent .face:hover {
+  opacity: 0.85;
+}
+
 /* Outer wrapper: user-controlled rotation (drag / keys) — inline transform. */
 .cube-inner {
   position: relative;

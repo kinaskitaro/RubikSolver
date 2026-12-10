@@ -120,6 +120,10 @@
 }
 .ghost-btn:hover:not(:disabled) { background: #232b3a; border-color: rgba(148, 163, 184, 0.3); }
 .ghost-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ghost-btn.active { background: rgba(99, 102, 241, 0.25); border-color: var(--accent); }
+
+/* Eye/layers toggles above the 3D cube. */
+.view-toggles { display: flex; gap: 8px; margin-bottom: 12px; }
 
 /* ---------- Right controls panel ---------- */
 .swatch-row { display: flex; gap: 10px; margin-bottom: 16px; justify-content: center; }

@@ -65,6 +65,8 @@ function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('Flat');
   const [playing, setPlaying] = useState(false);
   const [scanning, setScanning] = useState('');
+  const [seeThrough, setSeeThrough] = useState(false);   // eye mode (3D)
+  const [explodedView, setExplodedView] = useState(false); // layers mode (3D)
 
   function onEsc(e: KeyboardEvent) { if (e.key === 'Escape') setInputMode(false); }
 
@@ -216,7 +218,13 @@ function App() {
         {/* Left column — the cube + raw state */}
         <section className="cube-area">
           {viewMode === '3D' ? (
-            <Cube3D state={cube} inputMode={inputMode} paused={loading || inputMode} onStickerClick={handlePaintSticker} />
+            <>
+              <div className="view-toggles">
+                <button type="button" className={`ghost-btn${seeThrough ? ' active' : ''}`} aria-label="Toggle see-through" onClick={() => setSeeThrough(v => !v)}>👁 See-through</button>
+                <button type="button" className={`ghost-btn${explodedView ? ' active' : ''}`} aria-label="Toggle layers" onClick={() => setExplodedView(v => !v)}>⇕ Layers</button>
+              </div>
+              <Cube3D state={cube} inputMode={inputMode} paused={loading || inputMode} transparent={seeThrough} exploded={explodedView} onStickerClick={handlePaintSticker} />
+            </>
           ) : viewMode === 'Kociemba' ? (
             <>
               <div className="flat-label">Flat net</div>
