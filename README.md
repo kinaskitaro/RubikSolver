@@ -1,74 +1,91 @@
-# Rubik’s Cube Solver
+# Rubik's Cube Solver
 
-A tiny web app that lets you input a 54‑character cube state and returns the shortest solution using the **Kociemba two‑phase algorithm**.
+A small React web app that accepts a 54-character cube state and returns a **shortest solution using the Kociemba two-phase algorithm** (via the pure-TS [`rubik-solver`](https://www.npmjs.com/package/rubik-solver) package).
 
-> The project is built with React + TypeScript, bundled by Vite. It ships with ESLint and Vitest for linting and unit testing.
+Built with React 19 + TypeScript, bundled by Vite, tested with Vitest, linted with ESLint.
+
+For the internal design (data model, module map, known gaps), see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Features
-- **Interactive UI** – paste or type a 54‑character cube state string (URFDLB order) into the textarea on the right.
-- **3D visual cube view** – the cube is rendered as an interactive CSS‑3D model that stays coherent for any valid state; it spins gently at idle and pauses while solving, in input mode, or when you hover over it.
-- **Paint Colors (manual scramble builder)** – click “🎨 Paint Colors”, pick a color from the palette (W/Y/G/B/R/O) plus an eraser, then click stickers directly on the 3D cube to hand‑build a scrambled state. Escape exits input mode.
-- **Solve button** – triggers the Kociemba two‑phase solver and displays the shortest move sequence.
-- **Scramble / Reset** buttons, a solution stepper (apply one move at a time with progress `i/n`), and an “Apply Move” row to apply typed moves directly.
-- **Error handling** – validates input (54 characters, exactly 9 of each color) before solving and shows friendly messages for invalid stickers, unsolvable states, or already‑solved cubes.
-- A loading indicator (“Solving…”) appears while the solver runs on hard states.
-- State (current cube and solution) persists in `localStorage`, so you can resume where you left off after a reload.
+
+- **Three view tabs** — `3D` (interactive CSS-3D cube), `Flat` (clickable face-net), `Kociemba` (read-only flat net).
+- **Interactive 3D cube** — drag (or arrow keys) to rotate; gently auto-spins at idle and pauses while solving, painting, or dragging.
+- **Paint Colors (manual scramble builder)** — click "🎨 Paint Colors" swatches (W/Y/G/B/R/O) plus an eraser, then click stickers on the cube or face-net to hand-build any scrambled state. `Escape` exits input mode.
+- **Face-turn buttons** — U R F D L B plus their inverses (`'`), each with the face's home colour bar. Pressing the exact next solution move auto-advances the stepper.
+- **Solve ✨** — validates input (54 chars, exactly 9 of each colour), then runs Kociemba and shows the shortest move sequence. Friendly errors for invalid stickers, unsolvable states, or already-solved cubes.
+- **Scramble** — generates a random 22-move scramble, or type your own sequence in the scramble field and apply it at once (✓ button).
+- **Replay stepper** — ▶ plays the loaded solution move-by-move (~320 ms/step); "Next Move →" applies one move manually.
+- **Apply Move row** — type moves like `R U'` and apply them directly to the cube.
+- **Raw state textarea** — the 54-char state is always visible and editable.
+- **📷 Scan your cube** — camera scanning is a stub in this build; it tells you honestly and points you to manual entry.
+- **Persistence** — cube state and solution moves are saved to `localStorage` and restored on reload.
 
 ## Cube representation
-The solver expects a string of length 54, composed of the six face colors in this order:
+
+The state is a 54-character string; faces are in **U R F D L B** order, 9 stickers each, row-major per face.
+
+| Letter | Colour | Home face |
+|---|---|---|
+| `W` | White | U (Up) |
+| `R` | Red | R (Right) |
+| `G` | Green | F (Front) |
+| `B` | Blue | B (Back) |
+| `O` | Orange | L (Left) |
+| `Y` | Yellow | D (Down) |
+
+Example solved cube:
+
 ```
-U R F D L B
+WWWWWWWWWRRRRRRRRRGGGGGGGGGYYYYYYYYYYOOOOOOOOBBBBBBBBB
 ```
-Each face contributes nine characters. The default mapping used by the project is:
-```
-W – White (Up)
-Y – Yellow (Down)
-G – Green (Front)
-B – Blue  (Back)
-R – Red   (Right)
-O – Orange(Left)
-```
-Example of a solved cube: `WWWWWWWWWRRRRRRRRRGGGGGGGGGYYYYYYYYYYOOOOOOOOBBBBBBBBB` (U=W, R=R, F=G, D=Y, L=O, B=B).
+
+Move notation: face letter, optional `2` (half turn) or `'` (inverse). Slice/whole-cube moves are accepted by the engine but filtered out of replay lists.
 
 ## Getting started
+
 ```bash
-# Clone the repo
-git clone https://github.com/your-username/cube-solver.git
-cd cube-solver
-
-# Install dependencies
-npm install
-
-# Run in development mode (HMR enabled)
-npm run dev
-# Open http://localhost:5173 in your browser.
+npm install          # install dependencies
+npm run dev          # dev server at http://localhost:5173 (HMR)
 ```
 
-## Building for production
-```bash
-npm run build
-# The output is in the `dist/` folder and can be served by any static server.
-```
+## Build / test / lint
 
-## Testing & linting
 ```bash
-# Run unit tests (uses Vitest)
-npm test
-
-# Lint the codebase
-npm run lint
+npm run build        # tsc -b && vite build  → dist/
+npm test             # vitest run --coverage
+npm run lint         # eslint .
+npm run preview      # serve the production build
 ```
 
 ## Project structure
-- **src/** – React components and cube‑solver engine.
-  - `engine/` contains the cube state helpers and a thin wrapper around the `rubik-solver` npm package (pure‑TS Kociemba two‑phase solver; the original native `kociemba` package was dropped because it ships no Windows prebuild).
-  - `App.tsx` is the main UI component.
-- **public/** – static assets.
-- **vite.config.ts** – Vite configuration (React plugin, build options).
+
+```
+src/
+  main.tsx               App entry (StrictMode)
+  App.tsx                Main UI: tabs, controls panel, solve/replay logic
+  engine/
+    cubeState.ts         State type, solved cube, validation, move application
+    faceGrid.ts          Deterministic state-string → visual 3x3 grid mapping
+    solverAdapter.ts     rubik-solver wrapper (colour→face mapping, solveCube)
+  components/
+    Cube3D.tsx           Interactive CSS-3D cube (drag-rotate, paint, idle spin)
+    FaceNet.tsx          Flat cross-shaped net view (paintable stickers)
+  test/                  Vitest suites (engine + App UI flow)
+docs/
+  ARCHITECTURE.md        Data model, module map, conventions, known gaps
+  KNOWLEDGE_BASE.md      Project reference (structure, conventions, gaps)
+specs/                   ThinkRail spec-graph sources (git-ignored, local only)
+```
+
+## Solver notes
+
+- `rubik-solver` is a pure-TS Kociemba two-phase implementation; the original native `kociemba` package was dropped because it ships no Windows prebuild.
+- `initSolver()` must run once before `solve()`, `scramble()`, and `move()` (~1.3 s table precomputation). The library docs omit this requirement for `move()`.
+- A solved cube short-circuits to an empty solution list; states with no solution within 22 moves throw.
 
 ## Contributing
-Feel free to open issues or pull requests. If you add new features, remember to update the README and tests accordingly.
+
+Issues and PRs welcome. Update `README.md`, `docs/ARCHITECTURE.md`, and tests together with any behaviour change.
 
 ---
-© 2026 Rubik’s Cube Solver Project
-<EOF>
+© 2026 Rubik's Cube Solver Project

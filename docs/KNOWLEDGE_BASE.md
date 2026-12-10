@@ -1,6 +1,8 @@
 # Knowledge Base — cube-solver
 
 > Generated from a full read of the repository on 2026-10-29; updated after Phase 0 (2026-10-29). Use this as the single reference for the project's structure, data model, conventions, and known gaps.
+>
+> **⚠ STALENESS NOTICE (2026 review):** sections 2, 4–8 below describe the *Phase-0* state (2026-10-29) and are superseded by `docs/ARCHITECTURE.md`. Since then: `applyMove` is real (Phase 1), `validateCube` exists, `isSolved` checks home colours, the `.catch(() => null)` was removed (Phase 2), tests cover the adapter and UI (Phase 3, 71/71), `src/assets/` and `public/icons.svg` were deleted (Phase 5), and the UI now has 3D/Flat/Kociemba tabs with `Cube3D`/`FaceNet` components. The only entry corrected here is the solved-cube example (§3), which was wrong.
 
 ## 1. Project Overview
 
@@ -38,7 +40,7 @@
 - **Representation**: a 54-char string, faces in order **U R F D L B**, 9 stickers each.
 - **Color mapping** (in `cubeState.ts`):
   - `W` White = U, `Y` Yellow = D, `G` Green = F, `B` Blue = B, `R` Red = R, `O` Orange = L.
-- **Solved cube**: `WWWWWWWWWYYYYYYYYYYYGGGGGGGGGBBBBBBBBBRRRRRRRRROOOOOOOO`.
+- **Solved cube**: `WWWWWWWWWRRRRRRRRRGGGGGGGGGYYYYYYYYYYOOOOOOOOBBBBBBBBB` (U=W, R=R, F=G, D=Y, L=O, B=B). *(The previously listed `WWWWWWWWWYYYYYYYYYYYGGGGGGGGGBBBBBBBBBRRRRRRRRROOOOOOOO` had R/D/L/B faces on the wrong colours.)*
 - **Solver input contract**: `kociemba.solve(state)` expects exactly this URFDLB 54-char string and returns a move string like `"R U R' U'"`.
 
 ## 4. Key Functions

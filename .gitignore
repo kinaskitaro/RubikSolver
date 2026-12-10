@@ -23,3 +23,9 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# ThinkRail workspace artifacts
+.thinkrail/context/todos/
+
+# Spec-graph files
+specs/
