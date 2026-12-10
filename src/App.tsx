@@ -310,6 +310,14 @@ function App() {
             <div className="solution">
               <h2>Solution ({moves.length})</h2>
               <code>{moves.join(' ')}</code>
+              {/* Open the solution in a new tab; the scramble stays editable. */}
+              <button
+                type="button"
+                className="ghost-btn open-solution-btn"
+                onClick={() => window.open(`solution.html?cube=${encodeURIComponent(cube)}`, '_blank')}
+              >
+                Open solution in new tab
+              </button>
               {stepIndex < moves.length && !playing && !loading && (
                 <button type="button" className="next-btn" disabled={playing} onClick={handleNextMove}>Next Move →</button>
               )}

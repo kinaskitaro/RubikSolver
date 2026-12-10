@@ -71,9 +71,12 @@ export async function solveCubeAsync(
   },
 ): Promise<string[]> {
   // Under Vitest (and any environment without worker support) use the
-  // direct path unless a factory is explicitly supplied.
-  const inTest = typeof process !== 'undefined' && !!process.env.VITEST;
-  if (inTest && !opts?.workerFactory) return solveCube(state);
+  // direct path unless a factory is explicitly supplied. Vitest replaces
+  // `Worker` with a stub that never posts back, so the default factory
+  // (creating a real Worker) would hang the suite.
+  const workerAvailable =
+    typeof Worker !== 'undefined' && /Worker\s*\{/.test(String(Worker));
+  if (!workerAvailable && !opts?.workerFactory) return solveCube(state);
 
   const w = ensureWorker(opts?.workerFactory);
   if (!w) return solveCube(state);
