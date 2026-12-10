@@ -20,6 +20,9 @@ const PALETTE = [
 // Coloured bar under each face-turn button = that face's home colour.
 const MOVE_BAR_COLOR = { U: '#f7f7f8', D: '#f2c200', F: '#009e60', B: '#0051ba', R: '#b4001e', L: '#ff5800' };
 
+// Palette order used for repeat-click colour cycling.
+const PALETTE_CYCLE = ['W', 'Y', 'G', 'B', 'R', 'O'];
+
 type ViewMode = '3D' | 'Flat' | 'Kociemba';
 
 const VIEWS: { id: ViewMode; label: string }[] = [
@@ -164,13 +167,24 @@ function App() {
   }
 
   // --- Paint mode ----------------------------------------------------------
+  // Intermediate states may drift the 9-per-colour counts while editing;
+  // full validation happens in handleSolve. Clicking a sticker that already
+  // has the brush colour cycles it to the next palette colour.
   function handlePaintSticker(index: number) {
     if (!inputMode) return;
     const candidate = [...cube];
-    candidate[index] = paintColor === null ? '' : paintColor;
-    const next = candidate.join('');
-    if (!validateCube(next)) return; // e.g. erased the last of a color
-    setCube(next); setError('');
+    const current = candidate[index];
+    let next: string;
+    if (paintColor === null) {
+      next = ''; // eraser
+    } else if (current === paintColor) {
+      next = PALETTE_CYCLE[(PALETTE_CYCLE.indexOf(current) + 1) % PALETTE_CYCLE.length];
+    } else {
+      next = paintColor;
+    }
+    candidate[index] = next;
+    setCube(candidate.join(''));
+    setError('');
   }
 
   function selectPalette(letter: string) { setPaintColor(letter); setInputMode(true); }
