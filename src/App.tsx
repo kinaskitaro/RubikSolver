@@ -3,7 +3,7 @@ import './components/FaceNet.css'
 import './components/Cube3D.css'
 import { useState, useEffect, useCallback } from 'react';
 import { createSolvedCube, validateCube, applyMove, applyMoves } from './engine/cubeState';
-import { solveCube } from './engine/solverAdapter';
+import { solveCubeAsync } from './engine/solverClient';
 import { FaceNet } from './components/FaceNet';
 import { Cube3D } from './components/Cube3D';
 import { scramble as generateScramble } from 'rubik-solver';
@@ -103,7 +103,7 @@ function App() {
     }
     setLoading(true);
     try {
-      const seq = await solveCube(cube);
+      const seq = await solveCubeAsync(cube, { onStatus: (t) => setScanning(t) });
       if (seq.length === 0) { setError('Cube is already solved'); setMoves([]); }
       else { setMoves(seq); setStepIndex(0); setError(''); }
     } catch (e) { setError(String(e)); }
