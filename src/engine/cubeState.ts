@@ -32,10 +32,10 @@ export const cloneCube = (s: CubeState): CubeState => s;
 import { Cube, initSolver } from 'rubik-solver';
 
 let solverInitialized = false;
-const colorToFace: Record<string, string> = {
+export const colorToFace: Record<string, string> = {
   W: 'U', R: 'R', G: 'F', Y: 'D', O: 'L', B: 'B',
 };
-const faceToColor: Record<string, string> = {
+export const faceToColor: Record<string, string> = {
   U: 'W', R: 'R', F: 'G', D: 'Y', L: 'O', B: 'B',
 };
 

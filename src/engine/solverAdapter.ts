@@ -1,20 +1,14 @@
 // src/engine/solverAdapter.ts
 import { Cube, initSolver, solve } from 'rubik-solver';
+import { colorToFace as COLOR_TO_FACE } from './cubeState';
 
 /**
  * Our app stores cube state as 54 color characters in U R F D L B order:
  *   W=White(U)  R=Red(R)  G=Green(F)  Y=Yellow(D)  O=Orange(L)  B=Blue(B)
  * rubik-solver expects face letters (U R F D L B) in the same order, so we
- * map each color to its face letter before parsing.
+ * map each color to its face letter before parsing. The mapping is shared
+ * with cubeState.ts (single source of truth).
  */
-const COLOR_TO_FACE: Record<string, string> = {
-  W: 'U',
-  R: 'R',
-  G: 'F',
-  Y: 'D',
-  O: 'L',
-  B: 'B',
-};
 
 const VALID_COLORS = Object.keys(COLOR_TO_FACE);
 

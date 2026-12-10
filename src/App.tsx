@@ -30,7 +30,8 @@ const VIEWS: { id: ViewMode; label: string }[] = [
 
 // Face letters typed with `as const` so MOVE_BAR_COLOR indexing stays type-safe.
 const FACES = ['U', 'R', 'F', 'D', 'L', 'B'] as const;
-const INVERSE_FACES = [['F', true], ['R', true], ['U', true], ['B', true], ['L', true], ['D', true]] as const;
+// Inverse-turn row derived from FACES (every face gets a `'` button).
+const INVERSE_FACES = FACES.map(f => [f, true] as const);
 
 function normalizeMove(token: string): string {
   // Keep only single-face moves for the replay list; drop slice/whole-cube moves.

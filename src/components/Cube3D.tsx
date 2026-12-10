@@ -4,7 +4,7 @@ import { slotFor } from '../engine/faceGrid';
 interface Props {
   state: string; // 54-char color string in URFDLB order (from engine)
   inputMode?: boolean;      // when true, each sticker is clickable to paint it
-  onStickerClick?: (faceIndex: number, cellIndex: number) => void; // optional handler for input mode
+  onStickerClick?: (flatIndex: number) => void; // flat 54-char index, matching FaceNet's contract
   paused?: boolean;         // when true, the idle spin animation stops
 }
 
@@ -45,7 +45,7 @@ export const Cube3D: React.FC<Props> = ({ state, inputMode, onStickerClick, paus
   const dragRef = useRef<{ startX: number; startY: number; lastX: number; lastY: number } | null>(null);
 
   const paintOnClick = (faceIndex: number, cellIndex: number): void => {
-    if (inputMode && onStickerClick) onStickerClick(faceIndex, cellIndex);
+    if (inputMode && onStickerClick) onStickerClick(faceIndex * 9 + cellIndex);
   };
 
   // Drag-to-rotate. Only active when NOT painting (painting needs precise clicks).
