@@ -56,3 +56,27 @@ Use the library's own primitives rather than hand-rolling invariants:
 
 ## Verification
 - `npm run lint`, `npm test`, `npm run build` all green after the change.
+---
+
+## Interaction upgrades (design) — approved 2026-12-10
+
+Four features mirroring rubiks-cube-solver.com's interaction model:
+
+1. **Keyboard face-turns** — global keydown listener: uppercase `F R U B L D` =
+   clockwise, lowercase = counterclockwise; skipped while typing in INPUT/TEXTAREA;
+   modifier keys ignored; arrows remain view rotation.
+2. **Repeat-click color cycling** — clicking a sticker that already has the brush
+   color advances it to the next palette color (W→Y→G→B→R→O); other stickers are
+   painted with the brush color. Paint mode relaxes the intermediate validateCube
+   gate (counts may drift while editing); full validation stays in handleSolve.
+   The eraser removes the sticker (state shrinks to 53 chars).
+3. **Slice & whole-cube moves** — `applyMove` accepts bases `U R F D L B M E S
+   X Y Z` with `'`/`2` suffixes; whole-cube rotations normalized to lowercase
+   for the library. Replay normalization keeps every accepted move so the replay
+   list matches the applied sequence.
+4. **Eye & layers view controls** — `Cube3D` props `transparent` (eye: faces
+   see-through via CSS opacity) and `exploded` (layers: faces pushed outward
+   along their normals); App toggle buttons rendered only in the 3D view.
+
+Scope: engine validation + App keyboard/paint logic + Cube3D props/CSS. TDD per
+feature; gates re-run at the end.

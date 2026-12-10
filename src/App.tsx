@@ -36,11 +36,14 @@ const FACES = ['U', 'R', 'F', 'D', 'L', 'B'] as const;
 // Inverse-turn row derived from FACES (every face gets a `'` button).
 const INVERSE_FACES = FACES.map(f => [f, true] as const);
 
+// Every base the engine accepts: face turns, slices, and whole-cube rotations.
+const ALL_MOVE_BASES = [...FACES, 'M', 'E', 'S', 'X', 'Y', 'Z'] as const;
+
 function normalizeMove(token: string): string {
-  // Keep only single-face moves for the replay list; drop slice/whole-cube moves.
+  // Keep every engine-accepted move so the replay list matches what was applied.
   const letter = token[0];
-  // FACES is a `readonly` tuple of literals; widen for the membership test.
-  if (!((FACES as readonly string[]).includes(letter))) return '';
+  // ALL_MOVE_BASES is a readonly tuple of literals; widen for the membership test.
+  if (!((ALL_MOVE_BASES as readonly string[]).includes(letter))) return '';
   return token.includes('2') ? `${letter}2` : token === letter.toLowerCase() || token.includes("'") ? `${letter}'` : letter;
 }
 
