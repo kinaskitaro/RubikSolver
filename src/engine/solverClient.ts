@@ -44,11 +44,12 @@ function ensureWorker(factory?: () => Worker | null): Worker | null {
   w.onmessage = (e: MessageEvent) => {
     const msg = e.data as SolveResult | StatusMessage;
     if (msg.type === 'status') return;
-    const p = pending.get(msg.id);
+    const result = msg as SolveResult;
+    const p = pending.get(result.id);
     if (!p) return;
-    pending.delete(msg.id);
-    if (msg.ok) p.resolve(msg.moves ?? []);
-    else p.reject(new Error(msg.error ?? 'Solver failed'));
+    pending.delete(result.id);
+    if (result.ok) p.resolve(result.moves ?? []);
+    else p.reject(new Error(result.error ?? 'Solver failed'));
   };
   w.onerror = () => {
     // Transport failed: reject everything in flight and allow a fresh attempt.
@@ -68,24 +69,27 @@ export async function solveCubeAsync(
   opts?: {
     workerFactory?: () => Worker | null;
     onStatus?: (text: string) => void;
+    /** Target solution length; clamped to 16–24, default 20. */
+    maxDepth?: number;
   },
 ): Promise<string[]> {
+  const depth = Math.min(24, Math.max(16, Math.round(opts?.maxDepth ?? 20)));
   // Under Vitest (and any environment without worker support) use the
   // direct path unless a factory is explicitly supplied. Vitest replaces
   // `Worker` with a stub that never posts back, so the default factory
   // (creating a real Worker) would hang the suite.
   const workerAvailable =
     typeof Worker !== 'undefined' && /Worker\s*\{/.test(String(Worker));
-  if (!workerAvailable && !opts?.workerFactory) return solveCube(state);
+  if (!workerAvailable && !opts?.workerFactory) return solveCube(state, depth);
 
   const w = ensureWorker(opts?.workerFactory);
-  if (!w) return solveCube(state);
+  if (!w) return solveCube(state, depth);
 
   return new Promise<string[]>((resolve, reject) => {
     const id = nextId++;
     pending.set(id, { resolve, reject });
     opts?.onStatus?.('Calculating the solution…');
-    const req: SolveRequest = { type: 'solve', id, state };
+    const req: SolveRequest = { type: 'solve', id, state, maxDepth: depth };
     w.postMessage(req);
   });
 }

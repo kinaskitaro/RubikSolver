@@ -70,11 +70,16 @@ function App() {
   const [scanning, setScanning] = useState('');
   const [seeThrough, setSeeThrough] = useState(false);   // eye mode (3D)
   const [explodedView, setExplodedView] = useState(false); // layers mode (3D)
+  const [maxDepth, setMaxDepth] = useState<number>(() => {
+    const stored = Number(localStorage.getItem('solverMaxDepth'));
+    return Number.isFinite(stored) && stored >= 16 && stored <= 24 ? stored : 20;
+  });
 
   function onEsc(e: KeyboardEvent) { if (e.key === 'Escape') setInputMode(false); }
 
   useEffect(() => { localStorage.setItem('cubeState', cube); }, [cube]);
   useEffect(() => { localStorage.setItem('solutionMoves', JSON.stringify(moves)); }, [moves]);
+  useEffect(() => { localStorage.setItem('solverMaxDepth', String(maxDepth)); }, [maxDepth]);
   useEffect(() => { if (inputMode) window.addEventListener('keydown', onEsc); return () => window.removeEventListener('keydown', onEsc); }, [inputMode]);
 
   // Keyboard face turns: uppercase F/R/U/B/L/D = clockwise, lowercase =
@@ -103,7 +108,7 @@ function App() {
     }
     setLoading(true);
     try {
-      const seq = await solveCubeAsync(cube, { onStatus: (t) => setScanning(t) });
+      const seq = await solveCubeAsync(cube, { onStatus: (t) => setScanning(t), maxDepth });
       if (seq.length === 0) { setError('Cube is already solved'); setMoves([]); }
       else { setMoves(seq); setStepIndex(0); setError(''); }
     } catch (e) { setError(String(e)); }
@@ -303,7 +308,25 @@ function App() {
           </div>
 
           {/* Solve — validates internally and shows a clear error for invalid cubes. */}
-          <button type="button" className="solve-btn" disabled={loading} onClick={handleSolve}>Solve ✨</button>
+          <div className="solve-row">
+            <label className="depth-label" htmlFor="maxDepth" title="Target solution length (16–24 moves)">
+              Max moves
+            </label>
+            <input
+              id="maxDepth"
+              type="number"
+              min={16}
+              max={24}
+              value={maxDepth}
+              disabled={loading}
+              onChange={e => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v)) setMaxDepth(Math.min(24, Math.max(16, Math.round(v))));
+              }}
+              className="depth-input"
+            />
+            <button type="button" className="solve-btn" disabled={loading} onClick={handleSolve}>Solve ✨</button>
+          </div>
 
           {/* Solution stepper */}
           {moves.length > 0 && (

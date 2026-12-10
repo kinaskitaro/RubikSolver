@@ -11,6 +11,7 @@ export interface SolveRequest {
   type: 'solve';
   id: number;
   state: string;
+  maxDepth?: number;
 }
 
 export interface SolveResult {
@@ -28,9 +29,10 @@ export interface StatusMessage {
 /** Pure handler shared by the worker context and the tests. */
 export async function handleSolveMessage(
   state: string,
+  maxDepth?: number,
 ): Promise<{ ok: boolean; moves?: string[]; error?: string }> {
   try {
-    const moves = await solveCube(state);
+    const moves = await solveCube(state, maxDepth);
     return { ok: true, moves };
   } catch (e) {
     return { ok: false, error: String(e instanceof Error ? e.message : e) };
@@ -48,7 +50,7 @@ if (typeof document === 'undefined') {
   workerSelf.onmessage = async (e: MessageEvent) => {
     const msg = e.data as SolveRequest;
     if (!msg || msg.type !== 'solve') return;
-    const result = await handleSolveMessage(msg.state);
+    const result = await handleSolveMessage(msg.state, msg.maxDepth);
     workerSelf.postMessage({ id: msg.id, ...result });
   };
 

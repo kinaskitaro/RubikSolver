@@ -30,12 +30,15 @@ function toFaceletString(state: string): string {
 /**
  * Solve a cube state string (54 colors, U R F D L B order) using the
  * Kociemba two-phase algorithm (via `rubik-solver`).
+ * @param maxDepth target solution length (clamped to 16–24, default 20);
+ *                 a 24-move fallback is attempted when the target fails.
  * @returns list of moves (e.g. ["R","U","R'","U'"]) or [] when already solved.
  * @throws on invalid input, duplicate center colors, mathematically invalid
  *         states (names the defect: edge flip, corner twist, parity swap),
- *         or when no solution is found within 20 moves (24-move fallback).
+ *         or when no solution is found within the depth limit.
  */
-export async function solveCube(state: string): Promise<string[]> {
+export async function solveCube(state: string, maxDepth = 20): Promise<string[]> {
+  const depth = Math.min(24, Math.max(16, Math.round(maxDepth)));
   const facelet = toFaceletString(state);
   if (!validateCenters(state)) {
     throw new Error('Cube centers must be six different colors — check your entry');
@@ -50,8 +53,8 @@ export async function solveCube(state: string): Promise<string[]> {
   // Also required before move()/scramble() (library docs omit this).
   initSolver();
   if (cube.isSolved()) return [];
-  // Target God's Number (20); fall back to 24 for slow/edge cases.
-  let seq = solve(cube, 20);
+  // Target the requested depth; fall back to 24 for slow/edge cases.
+  let seq = solve(cube, depth);
   if (seq === null) seq = solve(cube, 24);
   if (seq === null) {
     throw new Error('No solution found');
