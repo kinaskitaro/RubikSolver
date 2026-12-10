@@ -1,6 +1,6 @@
 // src/engine/solverAdapter.ts
 import { Cube, initSolver, solve } from 'rubik-solver';
-import { colorToFace as COLOR_TO_FACE } from './cubeState';
+import { colorToFace as COLOR_TO_FACE, validateCenters } from './cubeState';
 
 /**
  * Our app stores cube state as 54 color characters in U R F D L B order:
@@ -31,19 +31,30 @@ function toFaceletString(state: string): string {
  * Solve a cube state string (54 colors, U R F D L B order) using the
  * Kociemba two-phase algorithm (via `rubik-solver`).
  * @returns list of moves (e.g. ["R","U","R'","U'"]) or [] when already solved.
- * @throws when the input is not a valid 54-char color state, or when no
- *         solution exists within the default depth of 22 moves.
+ * @throws on invalid input, duplicate center colors, mathematically invalid
+ *         states (names the defect: edge flip, corner twist, parity swap),
+ *         or when no solution is found within 20 moves (24-move fallback).
  */
 export async function solveCube(state: string): Promise<string[]> {
   const facelet = toFaceletString(state);
+  if (!validateCenters(state)) {
+    throw new Error('Cube centers must be six different colors — check your entry');
+  }
   const cube = Cube.fromString(facelet);
+  // Mathematical-invalidity diagnostics (edge flip, corner twist, parity swap).
+  const verdict = cube.verify();
+  if (typeof verdict === 'string') {
+    throw new Error(verdict.replace(/^Invalid cube:\s*/, ''));
+  }
   // One-time table precomputation (~1-2 s); later calls are no-ops.
   // Also required before move()/scramble() (library docs omit this).
   initSolver();
   if (cube.isSolved()) return [];
-  const seq = solve(cube);
+  // Target God's Number (20); fall back to 24 for slow/edge cases.
+  let seq = solve(cube, 20);
+  if (seq === null) seq = solve(cube, 24);
   if (seq === null) {
-    throw new Error('No solution found within 22 moves');
+    throw new Error('No solution found');
   }
   return seq.split(' ').filter(Boolean);
 }
