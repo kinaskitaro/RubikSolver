@@ -143,7 +143,7 @@ describe('applyMove — move algebra on a scrambled cube', () => {
 
 describe('applyMove — invalid moves throw', () => {
   it('unknown face throws', () => {
-    expect(() => applyMove(createSolvedCube(), 'X')).toThrow(/Unknown move/);
+    expect(() => applyMove(createSolvedCube(), 'Q')).toThrow(/Unknown move/);
   });
 
   it('bad suffix throws', () => {
@@ -215,5 +215,22 @@ describe('validateCenters', () => {
     const bad = createSolvedCube().split('');
     bad[13] = 'W'; // R center replaced by the U center color
     expect(validateCenters(bad.join(''))).toBe(false);
+  });
+});
+
+describe('slice and whole-cube moves', () => {
+  it('applies slice move M', () => {
+    const result = applyMove(createSolvedCube(), 'M');
+    expect(result).not.toBe(createSolvedCube());
+    expect(validateCube(result)).toBe(true);
+  });
+
+  it('applies whole-cube rotation X', () => {
+    const result = applyMove(createSolvedCube(), 'X');
+    expect(validateCube(result)).toBe(true);
+  });
+
+  it('rejects an unknown move', () => {
+    expect(() => applyMove(createSolvedCube(), 'Q')).toThrow(/Unknown move/);
   });
 });

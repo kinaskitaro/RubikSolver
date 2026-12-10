@@ -49,7 +49,8 @@ function fromFacelet(facelet: string): CubeState {
 /** Apply a single move to a cube state. */
 export function applyMove(state: CubeState, mv: string): CubeState {
   const base = mv[0];
-  if (!['U', 'R', 'F', 'D', 'L', 'B'].includes(base)) {
+  // Face turns, slice moves (M E S), and whole-cube rotations (X Y Z).
+  if (!['U', 'R', 'F', 'D', 'L', 'B', 'M', 'E', 'S', 'X', 'Y', 'Z'].includes(base)) {
     throw new Error(`Unknown move "${mv}"`);
   }
   const suffix = mv.slice(1);
@@ -64,8 +65,10 @@ export function applyMove(state: CubeState, mv: string): CubeState {
     initSolver();
     solverInitialized = true;
   }
+  // The library expects lowercase x/y/z for whole-cube rotations.
+  const libraryMove = 'XYZ'.includes(base) ? base.toLowerCase() + suffix + '' : mv;
   const c = Cube.fromString(facelet);
-  c.move(mv);
+  c.move(libraryMove);
   const newFacelet = c.asString();
   return fromFacelet(newFacelet);
 }
