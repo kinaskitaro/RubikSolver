@@ -78,7 +78,8 @@ docs/
   ARCHITECTURE.md        Data model, module map, conventions, known gaps
   KNOWLEDGE_BASE.md      Project reference (structure, conventions, gaps)
   EGM_PLAN.md            Design specs and implementation plans record
-  superpowers/plans/     Implementation plans (TDD task breakdowns)
+superpowers/
+  plans/                 Implementation plans (TDD task breakdowns)
 specs/                   ThinkRail spec-graph sources (git-ignored, local only)
 ```
 
