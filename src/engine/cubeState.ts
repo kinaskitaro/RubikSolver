@@ -112,6 +112,35 @@ export function validateCenters(state: CubeState): boolean {
   return new Set(centers).size === 6;
 }
 
+const COLOR_NAMES: Record<string, string> = {
+  W: 'white', Y: 'yellow', G: 'green', B: 'blue', R: 'red', O: 'orange',
+};
+
+/**
+ * Human-readable validation message for a cube state, or '' when the state is
+ * valid. Mirrors the reference site's live validation: names each defect
+ * (color counts, duplicate centers, wrong length).
+ */
+export function validateStateMessage(state: CubeState): string {
+  if (state.length !== 54) {
+    return `Cube state must be 54 characters — got ${state.length}`;
+  }
+  const counts: Record<string, number> = { W: 0, Y: 0, G: 0, B: 0, R: 0, O: 0 };
+  for (const ch of state) {
+    if (!(ch in counts)) return `Unknown sticker "${ch}" — expected W Y G B R O`;
+    counts[ch]++;
+  }
+  const bad = Object.entries(counts).filter(([, n]) => n !== 9);
+  if (bad.length > 0) {
+    const named = bad.map(([c, n]) => `${COLOR_NAMES[c]} ×${n}`).join(', ');
+    return `Each color must appear 9 times — got ${named}`;
+  }
+  if (!validateCenters(state)) {
+    return 'Cube centers must be six different colors';
+  }
+  return '';
+}
+
 /** Serialize – identity */
 export function serializeCube(state: CubeState): string { return state; }
 

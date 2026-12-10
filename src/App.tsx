@@ -2,7 +2,7 @@ import './App.css'
 import './components/FaceNet.css'
 import './components/Cube3D.css'
 import { useState, useEffect, useCallback } from 'react';
-import { createSolvedCube, validateCube, applyMove, applyMoves } from './engine/cubeState';
+import { createSolvedCube, validateCube, validateStateMessage, applyMove, applyMoves } from './engine/cubeState';
 import { solveCubeAsync } from './engine/solverClient';
 import { FaceNet } from './components/FaceNet';
 import { Cube3D } from './components/Cube3D';
@@ -241,6 +241,12 @@ function App() {
           )}
 
           <textarea aria-label="Cube state" value={cube} onChange={e => setCube(e.target.value)} rows={6} placeholder="54-char cube state (URFDLB order)" className="state-textarea" />
+
+          {/* Live validation: names the defect while the state is edited. */}
+          {(() => {
+            const msg = validateStateMessage(cube);
+            return msg ? <div className="validation-box">{msg}</div> : null;
+          })()}
 
           <div className="apply-row">
             <input type="text" aria-label="Apply moves" value={newMove} onChange={e => setNewMove(e.target.value)} placeholder="Enter move(s) e.g. R U'" />
