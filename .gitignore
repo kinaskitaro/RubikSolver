@@ -32,3 +32,6 @@ nul
 
 # Spec-graph files
 specs/
+
+# Tests stay local
+src/test/
