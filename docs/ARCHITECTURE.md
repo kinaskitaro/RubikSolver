@@ -48,12 +48,25 @@ resolution, `verbatimModuleSyntax`, `noUnusedLocals/Parameters`,
   the back face is flipped because it is viewed from behind.
   `getFaceGrid` renders; `buildPaintMap` is the inverse used by paint
   interactions. Both views consume this so rendering stays coherent.
-- **`solverAdapter.ts`** — async `solveCube(state)`: validates length and
-  stickers, checks centers via `validateCenters`, maps colours→face letters,
-  builds `Cube.fromString`, runs `Cube.verify()` (throws the named defect for
-  edge flips, corner twists, and parity swaps), calls `initSolver()` once,
-  returns `[]` for solved cubes, solves at depth 20 with a 24-move fallback,
-  and splits the solution into `string[]`.
+- **`solverAdapter.ts`** — async `solveCube(state, maxDepth = 20)`: validates
+  length and stickers, checks centers via `validateCenters`, maps colours→face
+  letters, builds `Cube.fromString`, runs `Cube.verify()` (throws the named
+  defect for edge flips, corner twists, and parity swaps), calls `initSolver()`
+  once, returns `[]` for solved cubes, solves at the requested depth (clamped
+  to 16–24) with a 24-move fallback, and splits the solution into `string[]`.
+- **`solverWorker.ts`** — the Web Worker script. Exports the pure
+  `handleSolveMessage(state, maxDepth?)` handler (unit-testable outside a
+  worker context); the worker wiring is guarded by a `document`-undefined
+  check so test imports stay side-effect free.
+- **`solverClient.ts`** — main-thread client. `solveCubeAsync(state, opts)`
+  owns the worker lifecycle (one reusable worker keeps the tables warm),
+  carries `maxDepth` through the request, and falls back to the direct
+  `solveCube` path when no Worker is available (detected via a Worker-stub
+  fingerprint) or the transport fails.
+- **`Solution.tsx` / `solution.tsx` / `solution.html`** — the standalone
+  solution page opened in a new tab (`solution.html?cube=…`). It reads the
+  cube state from the URL via a lazy initializer (not an effect) and re-solves
+  independently; the main page keeps the scramble editable.
 
 ### `src/components/`
 
@@ -77,8 +90,12 @@ scan notice. Key behaviours:
 
 - **Persistence**: `cubeState` and `solutionMoves` are hydrated via lazy state
   initializers and written back in effects (`localStorage`).
-- **Solve flow**: validate → `solveCube` → set moves/stepIndex; friendly errors
-  for invalid states, already-solved cubes, and unsolvable ones.
+- **Solve flow**: validate → `solveCubeAsync` (worker) → set moves/stepIndex;
+  a "Max moves" input (16–24, default 20, persisted) sets the depth; an
+  "Open solution in new tab" button opens `solution.html?cube=…`.
+- **Live validation**: `validateStateMessage(cube)` runs on every state change
+  and renders a `.validation-box` indicator naming the first defect
+  (counts, centers, length) — mirroring the reference site's live checks.
 - **Replay**: a `setTimeout` loop (320 ms) advances `stepIndex`; playback stops
   from within a state updater, not an effect. Face-turn buttons auto-advance
   when the pressed move equals the active solution move.

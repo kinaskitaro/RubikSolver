@@ -15,6 +15,7 @@ export interface SolveRequest {
 }
 
 export interface SolveResult {
+  type: 'result';
   id: number;
   ok: boolean;
   moves?: string[];

@@ -44,7 +44,7 @@ function ensureWorker(factory?: () => Worker | null): Worker | null {
   w.onmessage = (e: MessageEvent) => {
     const msg = e.data as SolveResult | StatusMessage;
     if (msg.type === 'status') return;
-    const result = msg as SolveResult;
+    const result = msg;
     const p = pending.get(result.id);
     if (!p) return;
     pending.delete(result.id);
